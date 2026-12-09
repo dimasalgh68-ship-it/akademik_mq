@@ -3,14 +3,11 @@
   "services": {
     "backend": {
       "root": "apps/backend",
-      "framework": "nestjs",
-      "buildCommand": "cd ../.. && npm run prisma:generate && npm run build:shared && npm run build:backend"
+      "framework": "nestjs"
     },
     "frontend": {
       "root": "apps/frontend",
       "framework": "vite",
-      "buildCommand": "cd ../.. && npm run build:shared && npm run build:frontend",
-      "outputDirectory": "dist",
       "rewrites": [
         {
           "source": "/(.*)",
