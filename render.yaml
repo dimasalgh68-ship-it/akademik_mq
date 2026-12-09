@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: mq-akademik-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install && npm run prisma:generate && npm run build:shared && npm run build:backend
+    startCommand: npm --workspace=apps/backend run start:prod
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: CLERK_SECRET_KEY
+        sync: false
+      - key: CLERK_PUBLISHABLE_KEY
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: BOOTSTRAP_SUPER_ADMIN_EMAIL
+        sync: false
