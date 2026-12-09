@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, UserPlus, X } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { useApiClient } from '../services/api';
 
@@ -21,6 +21,13 @@ interface EducationLevel {
   grades: { id: string; levelNumber: number; name: string }[];
 }
 
+interface StudentOption {
+  id: string;
+  nis: string;
+  fullName: string;
+  classroomStudents: { classroom: { id: string } }[];
+}
+
 export function ClassroomsPage() {
   const api = useApiClient();
   const qc = useQueryClient();
@@ -30,6 +37,7 @@ export function ClassroomsPage() {
   const [educationLevelId, setEducationLevelId] = useState('');
   const [gradeId, setGradeId] = useState('');
   const [homeroomTeacherId, setHomeroomTeacherId] = useState('');
+  const [managingClass, setManagingClass] = useState<Classroom | null>(null);
 
   const { data: classrooms = [], isLoading } = useQuery({
     queryKey: ['classrooms'],
@@ -53,6 +61,12 @@ export function ClassroomsPage() {
     queryKey: ['teachers'],
     queryFn: async () =>
       (await api.get<{ data: { id: string; fullName: string }[] }>('/teachers')).data.data,
+  });
+
+  const { data: students = [] } = useQuery({
+    queryKey: ['students'],
+    queryFn: async () =>
+      (await api.get<{ data: StudentOption[] }>('/students')).data.data,
   });
 
   const selectedLevel = levels.find((l) => l.id === educationLevelId);
@@ -80,6 +94,24 @@ export function ClassroomsPage() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['classrooms'] });
       qc.invalidateQueries({ queryKey: ['dashboard-summary'] });
+    },
+  });
+
+  const addMember = useMutation({
+    mutationFn: async (vars: { classroomId: string; studentId: string }) =>
+      api.post(`/classrooms/${vars.classroomId}/students`, { studentId: vars.studentId }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['students'] });
+      qc.invalidateQueries({ queryKey: ['classrooms'] });
+    },
+  });
+
+  const removeMember = useMutation({
+    mutationFn: async (vars: { classroomId: string; studentId: string }) =>
+      api.delete(`/classrooms/${vars.classroomId}/students/${vars.studentId}`),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['students'] });
+      qc.invalidateQueries({ queryKey: ['classrooms'] });
     },
   });
 
@@ -196,6 +228,72 @@ export function ClassroomsPage() {
         </form>
       )}
 
+      {managingClass && (
+        <div className="bg-white p-5 rounded-xl border border-slate-200">
+          <div className="flex items-start justify-between mb-3">
+            <div>
+              <h3 className="text-sm font-semibold text-slate-900">
+                Anggota Kelas {managingClass.name}
+              </h3>
+              <p className="text-xs text-slate-500">
+                Tambahkan siswa ke kelas ini agar bisa diinput nilainya.
+              </p>
+            </div>
+            <button
+              onClick={() => setManagingClass(null)}
+              className="p-1.5 text-slate-500 hover:bg-slate-100 rounded"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          {students.length === 0 ? (
+            <p className="text-sm text-slate-500">
+              Belum ada siswa. Tambahkan siswa di menu Data Siswa.
+            </p>
+          ) : (
+            <ul className="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+              {students.map((student) => {
+                const joined = student.classroomStudents.some(
+                  (member) => member.classroom.id === managingClass.id,
+                );
+                return (
+                  <li
+                    key={student.id}
+                    className="flex items-center justify-between gap-3 py-2 text-sm"
+                  >
+                    <span>
+                      {student.fullName}{' '}
+                      <span className="text-xs text-slate-400 font-mono">{student.nis}</span>
+                    </span>
+                    <button
+                      onClick={() =>
+                        joined
+                          ? removeMember.mutate({
+                              classroomId: managingClass.id,
+                              studentId: student.id,
+                            })
+                          : addMember.mutate({
+                              classroomId: managingClass.id,
+                              studentId: student.id,
+                            })
+                      }
+                      disabled={addMember.isPending || removeMember.isPending}
+                      className={`px-3 py-1 rounded-lg text-xs font-medium border ${
+                        joined
+                          ? 'border-red-200 text-red-600 hover:bg-red-50'
+                          : 'border-primary text-primary hover:bg-blue-50'
+                      }`}
+                    >
+                      {joined ? 'Keluarkan' : 'Tambahkan'}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      )}
+
       <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto">
         <table className="w-full text-sm text-left">
           <thead className="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
@@ -234,6 +332,13 @@ export function ClassroomsPage() {
                   </td>
                   <td className="px-4 py-3">{c._count.classroomStudents}</td>
                   <td className="px-4 py-3 text-right">
+                    <button
+                      onClick={() => setManagingClass(c)}
+                      className="p-1.5 text-primary hover:bg-blue-50 rounded"
+                      title="Atur siswa kelas"
+                    >
+                      <UserPlus className="w-4 h-4" />
+                    </button>
                     <button
                       onClick={() => deleteMutation.mutate(c.id)}
                       className="p-1.5 text-red-600 hover:bg-red-50 rounded"

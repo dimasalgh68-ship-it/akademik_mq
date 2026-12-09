@@ -10,6 +10,7 @@ import { RolesGuard } from './common/guards/roles.guard';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 import { PrismaModule } from './common/prisma/prisma.module';
 import { DashboardModule } from './dashboard/dashboard.module';
+import { FinalGradesModule } from './final-grades/final-grades.module';
 import { HealthModule } from './health/health.module';
 import { SchoolProfileModule } from './school-profile/school-profile.module';
 import { StudentsModule } from './students/students.module';
@@ -31,6 +32,7 @@ import { UsersModule } from './users/users.module';
     ClassroomsModule,
     SubjectsModule,
     DashboardModule,
+    FinalGradesModule,
   ],
   providers: [
     {

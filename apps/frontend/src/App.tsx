@@ -1,4 +1,4 @@
-import { ClerkLoaded, ClerkLoading, SignIn, SignedIn, SignedOut } from '@clerk/clerk-react';
+import { ClerkLoaded, ClerkLoading, Show, SignIn } from '@clerk/react';
 import { AuthUserProfile } from '@mq-akademik/shared-types';
 import { useQuery } from '@tanstack/react-query';
 import { Component, ReactNode } from 'react';
@@ -6,6 +6,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { DashboardLayout } from './layouts/DashboardLayout';
 import { ClassroomsPage } from './pages/ClassroomsPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { GradesPage } from './pages/GradesPage';
 import { SchoolSettingsPage } from './pages/SchoolSettingsPage';
 import { StudentsPage } from './pages/StudentsPage';
 import { SubjectsPage } from './pages/SubjectsPage';
@@ -52,6 +53,7 @@ function AuthenticatedApp() {
     <Routes>
       <Route element={<DashboardLayout profile={profile} />}>
         <Route path="/" element={<DashboardPage />} />
+        <Route path="/grades" element={<GradesPage />} />
         <Route path="/teachers" element={<TeachersPage />} />
         <Route path="/students" element={<StudentsPage />} />
         <Route path="/classrooms" element={<ClassroomsPage />} />
@@ -75,10 +77,10 @@ export function App() {
           </div>
         </ClerkLoading>
         <ClerkLoaded>
-          <SignedIn>
+          <Show when="signed-in">
             <AuthenticatedApp />
-          </SignedIn>
-          <SignedOut>
+          </Show>
+          <Show when="signed-out">
             <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 p-4">
               <div className="mb-6 text-center">
                 <h1 className="text-2xl font-bold text-primary-dark">MQ-Akademik</h1>
@@ -86,7 +88,7 @@ export function App() {
               </div>
               <SignIn />
             </div>
-          </SignedOut>
+          </Show>
         </ClerkLoaded>
       </BrowserRouter>
     </AppErrorBoundary>

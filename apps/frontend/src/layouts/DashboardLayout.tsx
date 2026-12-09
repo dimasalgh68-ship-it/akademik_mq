@@ -1,8 +1,9 @@
-import { UserButton } from '@clerk/clerk-react';
+import { UserButton } from '@clerk/react';
 import { AuthUserProfile, RoleCode } from '@mq-akademik/shared-types';
 import {
   BookOpen,
   Building2,
+  ClipboardList,
   GraduationCap,
   LayoutDashboard,
   Menu,
@@ -19,6 +20,7 @@ interface DashboardLayoutProps {
 
 const navItems = [
   { label: 'Dashboard', path: '/', icon: LayoutDashboard },
+  { label: 'Input Nilai', path: '/grades', icon: ClipboardList },
   { label: 'Data Guru', path: '/teachers', icon: Users },
   { label: 'Data Siswa', path: '/students', icon: GraduationCap },
   { label: 'Data Kelas', path: '/classrooms', icon: Building2 },
@@ -131,7 +133,7 @@ export function DashboardLayout({ profile }: DashboardLayoutProps) {
                 <div className="text-xs text-slate-500">{profile.email}</div>
               </div>
             )}
-            <UserButton afterSignOutUrl="/" />
+            <UserButton />
           </div>
         </header>
 

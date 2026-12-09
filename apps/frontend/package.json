@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@clerk/clerk-react": "^5.18.0",
+    "@clerk/react": "^6.20.1",
     "@mq-akademik/shared-types": "*",
     "@tanstack/react-query": "^5.60.0",
     "axios": "^1.7.7",

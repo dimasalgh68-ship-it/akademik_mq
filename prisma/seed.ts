@@ -1,3 +1,4 @@
+import { createClerkClient } from '@clerk/backend';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
@@ -145,6 +146,41 @@ async function main() {
       update: { name: comp.name, description: comp.description },
       create: comp,
     });
+  }
+
+  // 7. Initial admin login (Clerk username + password)
+  const adminUsername = process.env.SEED_ADMIN_USERNAME;
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD;
+  const clerkSecretKey = process.env.CLERK_SECRET_KEY;
+
+  if (!adminUsername || !adminPassword || !clerkSecretKey) {
+    console.log('Skip admin seed: set SEED_ADMIN_USERNAME, SEED_ADMIN_PASSWORD, CLERK_SECRET_KEY.');
+  } else {
+    const clerk = createClerkClient({ secretKey: clerkSecretKey });
+    const existingClerkUser = (await clerk.users.getUserList({ username: [adminUsername] })).data[0];
+    const clerkUser =
+      existingClerkUser ??
+      (await clerk.users.createUser({
+        username: adminUsername,
+        password: adminPassword,
+        skipPasswordChecks: true,
+        firstName: 'Admin',
+        lastName: 'MQ',
+      }));
+
+    const superAdminRole = await prisma.role.findUnique({ where: { code: 'SUPER_ADMIN' } });
+    await prisma.user.upsert({
+      where: { clerkId: clerkUser.id },
+      update: { isActive: true },
+      create: {
+        clerkId: clerkUser.id,
+        email: `${clerkUser.id}@clerk.local`,
+        fullName: 'Admin MQ',
+        userRoles: superAdminRole ? { create: { roleId: superAdminRole.id } } : undefined,
+      },
+    });
+
+    console.log(`Admin siap: username "${adminUsername}" (role SUPER_ADMIN)`);
   }
 
   console.log('Seed completed successfully.');

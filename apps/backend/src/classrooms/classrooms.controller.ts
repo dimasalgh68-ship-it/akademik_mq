@@ -42,6 +42,12 @@ export class ClassroomsController {
   }
 
   @Roles(RoleCode.SUPER_ADMIN, RoleCode.OPERATOR)
+  @Delete(':id/students/:studentId')
+  removeStudent(@Param('id') id: string, @Param('studentId') studentId: string) {
+    return this.service.removeStudent(id, studentId);
+  }
+
+  @Roles(RoleCode.SUPER_ADMIN, RoleCode.OPERATOR)
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.service.remove(id);

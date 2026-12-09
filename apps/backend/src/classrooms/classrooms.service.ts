@@ -52,6 +52,14 @@ export class ClassroomsService {
     });
   }
 
+  async removeStudent(classroomId: string, studentId: string) {
+    const removed = await this.prisma.classroomStudent.deleteMany({
+      where: { classroomId, studentId },
+    });
+    if (removed.count === 0) throw new NotFoundException('Siswa tidak terdaftar di kelas ini');
+    return { removed: true };
+  }
+
   async remove(id: string) {
     const existing = await this.prisma.classroom.findUnique({ where: { id } });
     if (!existing || existing.deletedAt) throw new NotFoundException('Kelas tidak ditemukan');
