@@ -8,6 +8,8 @@ import './index.css';
 const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
 if (!publishableKey) {
+  document.getElementById('root')!.textContent =
+    'Konfigurasi tidak lengkap: VITE_CLERK_PUBLISHABLE_KEY belum diisi saat build.';
   throw new Error('VITE_CLERK_PUBLISHABLE_KEY belum diisi di environment variables');
 }
 
