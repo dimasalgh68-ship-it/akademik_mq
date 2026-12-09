@@ -7,6 +7,14 @@ import './index.css';
 
 const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
+// shortcut: alias vercel.app ini terdaftar di instance Clerk lain (email-only), jadi login di sini selalu gagal.
+// Alihkan ke domain utama; hapus kalau alias tersebut dilepas dari project Clerk lain.
+if (window.location.hostname === 'akademikmq.vercel.app') {
+  window.location.replace(
+    `https://linksini.biz.id${window.location.pathname}${window.location.search}`,
+  );
+}
+
 if (!publishableKey) {
   document.getElementById('root')!.textContent =
     'Konfigurasi tidak lengkap: VITE_CLERK_PUBLISHABLE_KEY belum diisi saat build.';
